@@ -1,6 +1,6 @@
 {
   "name": "uniroomie-design-system",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Biblioteca reutilizable de componentes React y TypeScript para Uniroomie.",
   "type": "module",
   "main": "./dist/index.cjs",
