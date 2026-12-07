@@ -1,11 +1,11 @@
-# INTEGRATION_CONTRACT — `uniroomie-design-system@0.2.0`
+# INTEGRATION_CONTRACT — `uniroomie-design-system@0.3.0`
 
 Contrato de integración para el agente que conecta esta librería con
 `mobile/uniroom` (React Native + Expo).
 
-> **Regla de oro:** React Native **no** ejecuta CSS ni etiquetas HTML. La app
-> móvil debe importar **siempre** desde `uniroomie-design-system/native`.
-> La raíz (`uniroomie-design-system`) es la build **web** (DOM/CSS).
+> **Regla de oro:** hay una **única** implementación (React Native). La app
+> móvil importa **siempre** desde la raíz `uniroomie-design-system`. No existe
+> una build web paralela ni subruta `/native`.
 
 ---
 
@@ -33,35 +33,30 @@ const [loaded] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600Se
 
 ---
 
-## 2. Puntos de entrada
+## 2. Punto de entrada único
 
 | Entorno | Import | Resolución |
 | --- | --- | --- |
-| **React Native / Expo** | `import { Button } from "uniroomie-design-system/native"` | `dist/native/native.js` |
-| React Native (raíz, Metro) | `import { Button } from "uniroomie-design-system"` | `react-native` campo/condición → build nativa |
-| Tokens puros (cualquier entorno) | `import { lightTheme } from "uniroomie-design-system/tokens"` | `dist/native/tokens/index.js` |
-| **Web** | `import { Button } from "uniroomie-design-system"` + `import "uniroomie-design-system/style.css"` | `dist/index.js` + CSS |
+| **React Native / Expo** | `import { Button } from "uniroomie-design-system"` | `dist/index.js` |
+| Tokens puros | `import { lightTheme } from "uniroomie-design-system/tokens"` | `dist/tokens/index.js` |
 
 Campos de `package.json`:
 
 ```jsonc
 {
-  "main": "./dist/index.cjs",
+  "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "types": "./dist/types/index.d.ts",
-  "react-native": "./dist/native/native.js",
+  "types": "./dist/index.d.ts",
+  "react-native": "./dist/index.js",
   "exports": {
-    ".":            { "types": "./dist/types/index.d.ts", "react-native": "./dist/native/native.js", "import": "./dist/index.js", "require": "./dist/index.cjs" },
-    "./native":     { "types": "./dist/native/native.d.ts", "react-native": "./dist/native/native.js", "import": "./dist/native/native.js" },
-    "./tokens":     { "types": "./dist/native/tokens/index.d.ts", "import": "./dist/native/tokens/index.js" },
-    "./style.css":  "./dist/style.css"
+    ".":        { "types": "./dist/index.d.ts", "react-native": "./dist/index.js", "import": "./dist/index.js" },
+    "./tokens": { "types": "./dist/tokens/index.d.ts", "import": "./dist/tokens/index.js" }
   }
 }
 ```
 
-`peerDependencies`: `react`, `react-native`, `@expo/vector-icons`, `react-dom`
-(los tres últimos marcados como `optional` para permitir consumo web-only o
-native-only).
+`peerDependencies`: `react`, `react-native`, `@expo/vector-icons`
+(`@expo/vector-icons` y `react-native` marcados como `optional`).
 
 ---
 
@@ -70,7 +65,7 @@ native-only).
 Envuelve la app (o el layout raíz de Expo Router) con `UniThemeProvider`.
 
 ```tsx
-import { UniThemeProvider } from "uniroomie-design-system/native";
+import { UniThemeProvider } from "uniroomie-design-system";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <UniThemeProvider defaultMode="light">{children}</UniThemeProvider>;
@@ -150,7 +145,7 @@ Exportados también: `lightTheme`, `darkTheme`, `themes`, `getTheme(mode)`,
 
 ---
 
-## 5. Inventario exacto de exports (`/native`)
+## 5. Inventario exacto de exports
 
 ### 5.1 Tema y marca
 
@@ -603,7 +598,7 @@ Todos los `icon` / `iconRight` / `activeIcon` aceptan cualquier nombre de
 ```tsx
 import { useState } from "react";
 import { View } from "react-native";
-import { Button, Input, useUniTheme } from "uniroomie-design-system/native";
+import { Button, Input, useUniTheme } from "uniroomie-design-system";
 
 export function LoginScreen() {
   const { theme } = useUniTheme();
@@ -625,7 +620,7 @@ export function LoginScreen() {
 
 ```tsx
 import { useState } from "react";
-import { OtpInput, Button } from "uniroomie-design-system/native";
+import { OtpInput, Button } from "uniroomie-design-system";
 
 const [code, setCode] = useState("");
 <OtpInput
@@ -640,7 +635,7 @@ const [code, setCode] = useState("");
 ### 6.3 Selección de rol
 
 ```tsx
-import { SelectableCard } from "uniroomie-design-system/native";
+import { SelectableCard } from "uniroomie-design-system";
 
 const [role, setRole] = useState<"estudiante" | "arrendador">("estudiante");
 <SelectableCard title="Estudiante" description="Busco dónde vivir" icon="school-outline" selected={role === "estudiante"} onPress={() => setRole("estudiante")} />
@@ -650,7 +645,7 @@ const [role, setRole] = useState<"estudiante" | "arrendador">("estudiante");
 ### 6.4 Chips de filtros y servicios
 
 ```tsx
-import { ChipGroup, FilterChip, Badge } from "uniroomie-design-system/native";
+import { ChipGroup, FilterChip, Badge } from "uniroomie-design-system";
 
 const [services, setServices] = useState<string[]>(["wifi"]);
 <FilterChip count={2} onPress={openFilters} />
@@ -670,7 +665,7 @@ const [services, setServices] = useState<string[]>(["wifi"]);
 ### 6.5 Listado de inmuebles + rating
 
 ```tsx
-import { InmuebleCard, RatingStars, SectionHeader } from "uniroomie-design-system/native";
+import { InmuebleCard, RatingStars, SectionHeader } from "uniroomie-design-system";
 
 <SectionHeader title="Cerca de tu universidad" subtitle="12 resultados" action={<Badge label="Nuevo" />} />
 <InmuebleCard
@@ -693,7 +688,7 @@ import { InmuebleCard, RatingStars, SectionHeader } from "uniroomie-design-syste
 ### 6.6 Mapa + BottomNavBar
 
 ```tsx
-import { MapPricePin, BottomNavBar, type BottomNavTab } from "uniroomie-design-system/native";
+import { MapPricePin, BottomNavBar, type BottomNavTab } from "uniroomie-design-system";
 
 const tabs: BottomNavTab[] = [
   { key: "inicio", label: "Inicio", icon: "home-outline", activeIcon: "home" },
@@ -711,7 +706,7 @@ const tabs: BottomNavTab[] = [
 ### 6.7 Modales
 
 ```tsx
-import { ConfirmModal, BottomSheetModal, Button } from "uniroomie-design-system/native";
+import { ConfirmModal, BottomSheetModal, Button } from "uniroomie-design-system";
 
 <ConfirmModal
   visible={showDelete}
@@ -732,7 +727,7 @@ import { ConfirmModal, BottomSheetModal, Button } from "uniroomie-design-system/
 ### 6.8 Estados vacíos / carga
 
 ```tsx
-import { EmptyState, LoadingOverlay } from "uniroomie-design-system/native";
+import { EmptyState, LoadingOverlay } from "uniroomie-design-system";
 
 <EmptyState
   icon="heart-outline"
@@ -748,7 +743,7 @@ import { EmptyState, LoadingOverlay } from "uniroomie-design-system/native";
 ### 6.9 Perfil / timeline de contrato
 
 ```tsx
-import { AvatarRow, TimelineStep } from "uniroomie-design-system/native";
+import { AvatarRow, TimelineStep } from "uniroomie-design-system";
 
 <AvatarRow name="María Fernanda López" subtitle="Arrendadora · Verificada" avatarUri="https://..." verified online onPress={openHost} />
 
@@ -761,7 +756,7 @@ import { AvatarRow, TimelineStep } from "uniroomie-design-system/native";
 ### 6.10 Logo + ThemeToggle
 
 ```tsx
-import { UniRoomieLogo, ThemeToggleButton } from "uniroomie-design-system/native";
+import { UniRoomieLogo, ThemeToggleButton } from "uniroomie-design-system";
 
 <UniRoomieLogo variant="slogan" size={48} />
 
@@ -772,8 +767,8 @@ import { UniRoomieLogo, ThemeToggleButton } from "uniroomie-design-system/native
 
 ## 7. Reglas y consideraciones
 
-1. **No** importar la raíz del paquete en la app móvil si se usa resolución
-   estricta de `exports`; usar `"uniroomie-design-system/native"`.
+1. Importar **siempre** desde la raíz `"uniroomie-design-system"`; solo existe
+   ese entry point (más `"uniroomie-design-system/tokens"` para tokens puros).
 2. **No** usar `#000000` en pantallas; el fondo dark ya es `#1A2530` vía
    `theme.colors.background`.
 3. Las tarjetas/inputs/modales en light usan `#FFFFFF`
@@ -799,8 +794,8 @@ import { UniRoomieLogo, ThemeToggleButton } from "uniroomie-design-system/native
 
 ## 8. Versión y compatibilidad
 
-- Versión publicada: `0.2.0`.
-- Web: API de los 8 componentes DOM originales intacta + tokens/tema nuevos.
-- Native: 26 componentes + provider + tokens, TypeScript estricto.
-- Build verificada: `npm run build` (web + declarations + native) y
+- Versión publicada: `0.3.0`.
+- Una sola implementación: 27 componentes + provider + tokens, TypeScript
+  estricto, para React Native / Expo.
+- Build verificada: `npm run build` (JS + declarations a `dist/`) y
   `npm run typecheck` sin errores.

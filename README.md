@@ -1,12 +1,12 @@
 # Uniroomie Design System
 
-Sistema de diseño de **UniRoomie** con una única fuente de verdad de tokens y
-componentes para **React (web)** y **React Native / Expo**.
+Sistema de diseño de **UniRoomie**: una única implementación de tokens y
+componentes theme-aware para **React Native / Expo**.
 
-- Tokens puros en TypeScript (`src/tokens/index.ts`) + espejo CSS
-  (`src/styles/tokens.css`).
-- Componentes nativos theme-aware (`src/native`) para la app `mobile/uniroom`.
-- Componentes web originales (DOM/CSS) sin romper su API.
+- Tokens puros en TypeScript (`src/tokens/index.ts`): una sola fuente de verdad.
+- Componentes nativos theme-aware en `src/components`.
+- Un único entry point (`src/index.ts`) con todos los componentes, el tema y los
+  tokens.
 
 Marca: naranja UniRoomie `#FC5D1F`, azul `#1A2530`, beige `#F5EFEB`.
 Tipografía Poppins (fallback Roboto). Modo oscuro con fondo base `#1A2530`
@@ -18,7 +18,7 @@ Tipografía Poppins (fallback Roboto). Modo oscuro con fondo base `#1A2530`
 npm install uniroomie-design-system
 ```
 
-### Móvil (React Native / Expo)
+### Uso (React Native / Expo)
 
 ```tsx
 import {
@@ -27,14 +27,7 @@ import {
   Input,
   InmuebleCard,
   useUniTheme,
-} from "uniroomie-design-system/native";
-```
-
-### Web
-
-```tsx
-import { Button, Card, lightTheme } from "uniroomie-design-system";
-import "uniroomie-design-system/style.css";
+} from "uniroomie-design-system";
 ```
 
 ## Componentes
@@ -57,9 +50,9 @@ La lista exacta de exports, props y ejemplos de uso está en
 
 ```bash
 npm install
-npm run dev          # demo web (Vite)
 npm run typecheck    # TypeScript estricto
-npm run build        # web + declarations + native
+npm run build        # compila JS + declarations a dist/
+npm run watch        # compilación incremental durante el desarrollo
 npm run pack:check   # verifica el contenido del paquete
 ```
 
